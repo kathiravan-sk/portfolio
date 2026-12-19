@@ -296,6 +296,7 @@ section{position:relative;z-index:1}
 .cert-card:nth-child(3n+3)::before{background:var(--accent3)}
 .cert-card:hover{transform:translateY(-8px) scale(1.01);border-color:rgba(0,212,255,.35);box-shadow:var(--glow)}
 .cert-card:hover::before{opacity:.15}
+.internship-description{color:var(--muted);font-size:.82rem;line-height:1.55;margin:.5rem 0 1rem}
 .cert-num{font-family:'Space Mono',monospace;font-size:3.5rem;font-weight:700;line-height:1;margin-bottom:1rem;-webkit-text-stroke:1px;color:transparent}
 .cert-num.c1{-webkit-text-stroke-color:rgba(0,212,255,.35)}.cert-num.c2{-webkit-text-stroke-color:rgba(124,58,237,.35)}.cert-num.c3{-webkit-text-stroke-color:rgba(16,185,129,.35)}
 .cert-icon-big{font-size:2.2rem;margin-bottom:1rem}
@@ -312,22 +313,22 @@ section{position:relative;z-index:1}
 .cert-modal{position:fixed;inset:0;z-index:5000;display:flex;align-items:center;justify-content:center;padding:1.5rem;opacity:0;pointer-events:none;transition:opacity .25s ease}
 .cert-modal.open{opacity:1;pointer-events:auto}
 .cert-modal-backdrop{position:absolute;inset:0;background:rgba(2,6,14,.82);backdrop-filter:blur(12px)}
-.cert-modal-panel{position:relative;width:min(920px,100%);max-height:90vh;background:rgba(7,12,24,.96);border:1px solid rgba(0,212,255,.24);border-radius:18px;padding:1.25rem;box-shadow:0 30px 90px rgba(0,0,0,.55),var(--glow);overflow:auto}
+.cert-modal-panel{position:relative;width:fit-content;max-width:92vw;max-height:90vh;background:rgba(7,12,24,.96);border:1px solid rgba(0,212,255,.24);border-radius:18px;padding:1rem;box-shadow:0 30px 90px rgba(0,0,0,.55),var(--glow);overflow:auto}
 .cert-modal-close{position:absolute;top:14px;right:14px;width:38px;height:38px;border-radius:50%;border:1px solid var(--border);background:rgba(255,255,255,.04);color:var(--text);display:flex;align-items:center;justify-content:center;cursor:none;transition:all .2s}
 .cert-modal-close:hover{border-color:var(--accent);color:var(--accent);background:rgba(0,212,255,.08)}
 .cert-modal-label{font-family:'Space Mono',monospace;font-size:.68rem;color:var(--accent);letter-spacing:2px;text-transform:uppercase;margin-bottom:.55rem;padding-right:3rem}
 .cert-modal-panel h3{font-size:1.2rem;line-height:1.35;margin-bottom:1rem;padding-right:3rem}
-.cert-preview-wrap{min-height:360px;border:1px solid var(--border);border-radius:12px;background:rgba(255,255,255,.025);display:flex;align-items:center;justify-content:center;overflow:hidden}
-.cert-preview-wrap img{display:block;width:100%;height:100%;max-height:68vh;object-fit:contain;background:#fff}
+.cert-preview-wrap{width:fit-content;max-width:100%;min-height:0;border:0;border-radius:6px;background:transparent;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.cert-preview-wrap img{display:block;width:auto;height:auto;max-width:min(92vw,1000px);max-height:75vh;object-fit:contain;margin:0 auto;border-radius:6px}
 .cert-preview-wrap img.is-hidden{display:none}
-.cert-preview-wrap iframe{display:block;width:100%;height:68vh;min-height:420px;border:0;background:#fff}
+.cert-preview-wrap iframe{display:block;width:min(92vw,calc(75vh * .707));height:min(75vh,calc(92vw * 1.414));aspect-ratio:595.28 / 841.89;min-height:0;border:0;background:#fff}
 .cert-preview-wrap iframe.is-hidden{display:none}
-.cert-preview-fallback{min-height:360px;width:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:.8rem;padding:2rem;color:var(--muted)}
+.cert-preview-fallback{min-height:360px;width:min(92vw,1000px);max-width:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:.8rem;padding:2rem;color:var(--muted)}
 .cert-preview-fallback.is-hidden{display:none}
 .cert-preview-fallback i{font-size:3rem;color:var(--accent);filter:drop-shadow(0 0 16px rgba(0,212,255,.35))}
 .cert-preview-fallback strong{font-size:1.15rem;color:var(--text)}
 .cert-preview-fallback span{max-width:360px;font-size:.9rem;line-height:1.6}
-.cert-file-name{font-family:'Space Mono',monospace;font-size:.72rem;color:var(--muted);margin-top:.85rem}
+.cert-file-name{max-width:100%;font-family:'Space Mono',monospace;font-size:.72rem;color:var(--muted);margin-top:.85rem;overflow-wrap:anywhere}
 
 /* ── CONTACT ── */
 #contact{background:var(--bg)}
@@ -357,7 +358,7 @@ footer span{color:var(--accent)}
 @keyframes fadeLeft{from{opacity:0;transform:translateX(30px)}to{opacity:1;transform:none}}
 
 @media(max-width:900px){nav{padding:1rem 1.5rem}.nav-links{display:none}#hero{padding:5rem 1.5rem 3rem;gap:2rem}.avatar-widget{width:100%}.section-wrap{padding:4rem 1.5rem}.about-grid{grid-template-columns:1fr}.about-avatar-side{display:none}.contact-grid{grid-template-columns:1fr;gap:2.5rem}.skills-grid,.profile-grid{grid-template-columns:1fr 1fr}}
-@media(max-width:600px){.skills-grid,.profile-grid{grid-template-columns:1fr}.cert-card{width:280px}.hire-highlight{align-items:flex-start;padding:1rem}.cert-modal{padding:.8rem}.cert-modal-panel{padding:1rem}.cert-preview-wrap,.cert-preview-fallback{min-height:260px}.cert-modal-panel h3{font-size:1rem}}
+@media(max-width:600px){.skills-grid,.profile-grid{grid-template-columns:1fr}.cert-card{width:280px}.hire-highlight{align-items:flex-start;padding:1rem}.cert-modal{padding:.8rem}.cert-modal-panel{padding:1rem}.cert-preview-fallback{min-height:260px}.cert-modal-panel h3{font-size:1rem}}
 
 /* Cinematic background: all overrides are confined to Home. */
 #hero{max-width:none;margin:0;min-height:100svh;padding:7rem max(1.5rem,calc((100vw - 1104px)/2)) 6rem;overflow:hidden;isolation:isolate;background:#030711}
@@ -371,6 +372,7 @@ footer span{color:var(--accent)}
 #hero:hover .hero-pointer-glow{opacity:1}
 #hero .hero-content,#hero .avatar-widget{position:relative;z-index:1}
 #hero .hero-name{letter-spacing:0;font-size:4.5rem;text-shadow:0 8px 32px rgba(0,0,0,.6);overflow-wrap:anywhere}
+#hero .hero-name .last{font-size:clamp(1.35rem,3vw,2.5rem);line-height:1.1;letter-spacing:0;white-space:nowrap}
 #hero .hero-title,#hero .hero-meaning p,#hero .hero-scroll{color:#bccadd}
 #hero .hero-btns a{backdrop-filter:blur(12px);transition:box-shadow .25s,transform .25s,border-color .25s}
 #hero .btn-outline{background:rgba(8,18,35,.55);border-color:rgba(133,190,255,.45)}

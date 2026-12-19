@@ -68,12 +68,12 @@ const as=document.getElementById('about');if(as)aboutObs.observe(as);
 /* ══════════════════════════════════
    TYPED HERO TEXT
 ══════════════════════════════════ */
-const words=['Software Developer','Web Developer','DevOps Enthusiast','Full-Stack Learner'];
+const words=['Full-Stack & AI/ML Developer','Software Developer'];
 let wI=0,cI=0,del=false;
 const typedEl=document.getElementById('hero-typed');
 function type(){const base='Career-focused ';const suf=' building responsive web apps, platform skills, and deployment-ready projects.';const w=words[wI];if(!del){typedEl.innerHTML=base+`<span style="color:var(--accent)">${w.slice(0,cI)}<span style="border-right:2px solid var(--accent)"> </span></span>`+suf;cI++;if(cI>w.length){del=true;setTimeout(type,1600);return}}else{typedEl.innerHTML=base+`<span style="color:var(--accent)">${w.slice(0,cI)}<span style="border-right:2px solid var(--accent)"> </span></span>`+suf;cI--;if(cI<0){del=false;wI=(wI+1)%words.length;cI=0}}setTimeout(type,del?55:95)}
 if(typedEl){
-  if(calmMotion.matches) typedEl.textContent='Career-focused Software Developer building responsive web apps, platform skills, and deployment-ready projects.';
+  if(calmMotion.matches) typedEl.textContent='Full-Stack & AI/ML Developer building responsive web apps, platform skills, and deployment-ready projects.';
   else setTimeout(type,1800);
 }
 
@@ -95,9 +95,11 @@ const portfolioData={
     'Higher Secondary — Govt. Higher Secondary School, Keelapalur (2022–2023) — 85.5%',
     'Secondary School — Govt. Higher Secondary School, Keelapalur (2020–2021) — 95%'
   ],
-  skills:['C','Java','C++','Python','HTML','CSS','JavaScript','React','Next.js','Node.js','Tailwind CSS','MongoDB','MySQL','Git','GitHub','VS Code','Vibe Coding','Prompt Engineering','Data Structures','Algorithms','OOP','OS','AWS basics'],
+  skills:['C','Java','C++','Python','TypeScript','HTML','CSS','JavaScript','React.js','React Native','Next.js','Node.js','FastAPI','Tailwind CSS','MongoDB','PostgreSQL','MySQL','Machine Learning','Git','GitHub','VS Code','Vibe Coding','Prompt Engineering','Data Structures','Algorithms','OOP','OS','AWS basics'],
   interests:['Web Development','Artificial Intelligence','Machine Learning','Full-Stack Development','Cybersecurity'],
   projects:[
+    {name:'SYNC \u2014 Native Android Social & Connection App',description:'A cross-platform Android social app built with React Native (Expo), TypeScript, Supabase, and PostgreSQL, with profiles, stories, partner connections, and real-time chat.'},
+    {name:'SentinelAI \u2014 Adaptive Honeypot for AI-Driven Cyber Attacks',description:'An adaptive honeypot combining rule-based detection, Random Forest risk scoring, and Llama 3 (Ollama) for dynamic deceptive responses.'},
     {name:'Fire Fighting Robot',description:'An autonomous robot designed to detect fire, navigate toward it, and extinguish it using sensors and a water-spraying mechanism.'},
     {name:'Portfolio Website',description:'A modern personal portfolio website built with HTML, CSS, JavaScript, and interactive UI elements.'}
   ],
@@ -165,32 +167,49 @@ function showWelcomeWelcomeOnce(){
 }
 
 const projectTrack=document.getElementById('project-track');
-const projectDots=document.querySelectorAll('.project-dot');
+const projectDotsContainer=document.querySelector('.project-dots');
 const projectArrows=document.querySelectorAll('.project-arrow');
+let projectDots=[];
+
+function buildProjectDots(){
+  if(!projectTrack||!projectDotsContainer)return;
+  const cards=[...projectTrack.querySelectorAll('.project-card')];
+  projectDotsContainer.replaceChildren(...cards.map((_,index)=>{
+    const dot=document.createElement('div');
+    dot.className='project-dot'+(index===0?' active':'');
+    dot.setAttribute('aria-label',`Go to project ${index+1}`);
+    dot.setAttribute('role','button');
+    dot.tabIndex=0;
+    const goToCard=()=>cards[index]?.scrollIntoView({behavior:'smooth',block:'nearest',inline:'start'});
+    dot.addEventListener('click',goToCard);
+    dot.addEventListener('keydown',event=>{if(event.key==='Enter'||event.key===' '){event.preventDefault();goToCard();}});
+    return dot;
+  }));
+  projectDots=[...projectDotsContainer.querySelectorAll('.project-dot')];
+}
 
 function scrollProjects(dir){
-  if(!projectTrack){return}
+  if(!projectTrack)return;
   const firstCard=projectTrack.querySelector('.project-card');
-  if(!firstCard){return}
+  if(!firstCard)return;
   const gap=parseFloat(getComputedStyle(projectTrack).gap)||24;
   projectTrack.scrollBy({left:dir*(firstCard.offsetWidth+gap),behavior:'smooth'});
 }
 
 function updateProjectDots(){
-  if(!projectTrack||!projectDots.length){return}
+  if(!projectTrack||!projectDots.length)return;
   const cards=[...projectTrack.querySelectorAll('.project-card')];
-  if(!cards.length){return}
+  if(!cards.length)return;
   const trackLeft=projectTrack.getBoundingClientRect().left;
   let closestIndex=0,closestDistance=Infinity;
-
   cards.forEach((card,index)=>{
     const distance=Math.abs(card.getBoundingClientRect().left-trackLeft);
     if(distance<closestDistance){closestDistance=distance;closestIndex=index;}
   });
-
   projectDots.forEach((dot,index)=>dot.classList.toggle('active',index===closestIndex));
 }
 
+buildProjectDots();
 if(projectTrack){
   projectTrack.addEventListener('scroll',updateProjectDots,{passive:true});
   projectTrack.addEventListener('pointerdown',e=>{
@@ -199,30 +218,17 @@ if(projectTrack){
     projectTrack.dataset.startScrollLeft=String(projectTrack.scrollLeft);
   });
   projectTrack.addEventListener('pointermove',e=>{
-    if(projectTrack.dataset.dragging!=='true'){return}
+    if(projectTrack.dataset.dragging!=='true')return;
     const startX=Number(projectTrack.dataset.startX||0);
     const startScrollLeft=Number(projectTrack.dataset.startScrollLeft||0);
     projectTrack.scrollLeft=startScrollLeft-(e.clientX-startX);
   });
-  ['pointerup','pointerleave','pointercancel'].forEach(type=>{
-    projectTrack.addEventListener(type,()=>{
-      projectTrack.dataset.dragging='false';
-      updateProjectDots();
-    });
-  });
+  ['pointerup','pointerleave','pointercancel'].forEach(type=>projectTrack.addEventListener(type,()=>{
+    projectTrack.dataset.dragging='false';
+    updateProjectDots();
+  }));
 }
-
-projectArrows.forEach(button=>{
-  button.addEventListener('click',()=>scrollProjects(Number(button.dataset.dir||1)));
-});
-
-projectDots.forEach((dot,index)=>{
-  dot.addEventListener('click',()=>{
-    const cards=[...document.querySelectorAll('#project-track .project-card')];
-    const target=cards[index];
-    if(target){target.scrollIntoView({behavior:'smooth',block:'nearest',inline:'start'});}
-  });
-});
+projectArrows.forEach(button=>button.addEventListener('click',()=>scrollProjects(Number(button.dataset.dir||1))));
 
 function normalizeQuestion(raw){
   return String(raw||'').toLowerCase().replace(/[^a-z0-9\s]/g,' ').replace(/\s+/g,' ').trim();
@@ -267,7 +273,7 @@ function generateLocalAnswer(question, conversation=[]){
   }
 
   if(q.includes('education')||q.includes('academic')||q.includes('college')||q.includes('cgpa')||q.includes('degree')){
-    return `Kathiravan is pursuing B.E. Computer Science & Engineering at Mahendra Engineering College, Namakkal, with a current CGPA of 7.85+. He also completed his HSC with 85.5% and SSLC with 95%.`;
+    return `Kathiravan is pursuing B.E. Computer Science & Engineering at Mahendra Engineering College, Namakkal, with a current CGPA of 7.98. He also completed his HSC with 85.5% and SSLC with 95%.`;
   }
 
   if(q.includes('location')||q.includes('where is')||q.includes('from')){
@@ -539,18 +545,46 @@ function startAboutCycle(){
    CERT SCROLL
 ══════════════════════════════════ */
 const track=document.getElementById('cert-track');
-const dots=document.querySelectorAll('.cert-dot');
-function scrollCert(d){const c=track.querySelector('.cert-card');if(c)track.scrollBy({left:d*(c.offsetWidth+24),behavior:'smooth'})}
+const certDotsContainer=document.getElementById('cert-dots');
+let dots=[];
+function buildCertDots(){
+  if(!track||!certDotsContainer)return;
+  const cards=[...track.querySelectorAll('.cert-card')];
+  certDotsContainer.replaceChildren(...cards.map((_,index)=>{
+    const dot=document.createElement('div');
+    dot.className='cert-dot'+(index===0?' active':'');
+    dot.setAttribute('aria-label',`Go to certification ${index+1}`);
+    dot.setAttribute('role','button');
+    dot.tabIndex=0;
+    const goToCard=()=>cards[index]?.scrollIntoView({behavior:'smooth',block:'nearest',inline:'start'});
+    dot.addEventListener('click',goToCard);
+    dot.addEventListener('keydown',event=>{if(event.key==='Enter'||event.key===' '){event.preventDefault();goToCard();}});
+    return dot;
+  }));
+  dots=[...certDotsContainer.querySelectorAll('.cert-dot')];
+}
+function scrollCert(d){
+  if(!track)return;
+  const c=track.querySelector('.cert-card');
+  if(c)track.scrollBy({left:d*(c.offsetWidth+24),behavior:'smooth'});
+}
 let dn=false,sX,sL;
 let certDragMoved=false;
-track.addEventListener('mousedown',e=>{dn=true;certDragMoved=false;sX=e.pageX-track.offsetLeft;sL=track.scrollLeft});
-track.addEventListener('mouseleave',()=>dn=false);
-track.addEventListener('mouseup',()=>dn=false);
-track.addEventListener('mousemove',e=>{if(!dn)return;e.preventDefault();const x=e.pageX-track.offsetLeft;if(Math.abs(x-sX)>6)certDragMoved=true;track.scrollLeft=sL-(x-sX)*1.5});
-track.addEventListener('scroll',()=>{const cs=track.querySelectorAll('.cert-card');let cl=0,md=Infinity;cs.forEach((c,i)=>{const d=Math.abs(c.getBoundingClientRect().left-track.getBoundingClientRect().left);if(d<md){md=d;cl=i}});dots.forEach((d,i)=>d.classList.toggle('active',i===cl))});
+buildCertDots();
+if(track){
+  track.addEventListener('mousedown',e=>{dn=true;certDragMoved=false;sX=e.pageX-track.offsetLeft;sL=track.scrollLeft});
+  track.addEventListener('mouseleave',()=>dn=false);
+  track.addEventListener('mouseup',()=>dn=false);
+  track.addEventListener('mousemove',e=>{if(!dn)return;e.preventDefault();const x=e.pageX-track.offsetLeft;if(Math.abs(x-sX)>6)certDragMoved=true;track.scrollLeft=sL-(x-sX)*1.5});
+  track.addEventListener('scroll',()=>{
+    const cards=[...track.querySelectorAll('.cert-card')];
+    let closestIndex=0,closestDistance=Infinity;
+    cards.forEach((card,index)=>{const distance=Math.abs(card.getBoundingClientRect().left-track.getBoundingClientRect().left);if(distance<closestDistance){closestDistance=distance;closestIndex=index;}});
+    dots.forEach((dot,index)=>dot.classList.toggle('active',index===closestIndex));
+  },{passive:true});
+}
 const certObs=new IntersectionObserver(e=>e.forEach(x=>{if(x.isIntersecting){setTimeout(()=>{const c=track.querySelector('.cert-card');if(c){track.scrollBy({left:c.offsetWidth*.55,behavior:'smooth'});setTimeout(()=>track.scrollBy({left:-c.offsetWidth*.55,behavior:'smooth'}),900)}},500);certObs.disconnect()}}),{threshold:.3});
 const cs=document.getElementById('certifications');if(cs)certObs.observe(cs);
-dots.forEach((d,i)=>d.addEventListener('click',()=>{const cs2=track.querySelectorAll('.cert-card');if(cs2[i])cs2[i].scrollIntoView({behavior:'smooth',block:'nearest',inline:'start'})}));
 
 const certModal=document.getElementById('cert-modal');
 const certModalTitle=document.getElementById('cert-modal-title');
@@ -558,39 +592,74 @@ const certModalImg=document.getElementById('cert-modal-img');
 const certModalPdf=document.getElementById('cert-modal-pdf');
 const certFallback=document.getElementById('cert-preview-fallback');
 const certFallbackTitle=document.getElementById('cert-fallback-title');
+const certFallbackMessage=document.getElementById('cert-fallback-message');
 const certFileName=document.getElementById('cert-file-name');
+let certModalRequest=0;
 
-function openCertModal(title,imgSrc){
+function showCertFallback(message){
+  certModalImg.classList.add('is-hidden');
+  certModalImg.removeAttribute('src');
+  if(certModalPdf){
+    certModalPdf.classList.add('is-hidden');
+    certModalPdf.removeAttribute('src');
+  }
+  certFallbackMessage.textContent=message;
+  certFallback.classList.remove('is-hidden');
+}
+
+async function openCertModal(title,imgSrc){
   if(!certModal)return;
-  const isPdf=/\.pdf($|\?)/i.test(imgSrc);
+  const requestId=++certModalRequest;
+  const assetPath=String(imgSrc||'').trim();
+  const isPdf=/\.pdf(?:$|[?#])/i.test(assetPath);
+  const isImage=/\.(?:png|jpe?g)(?:$|[?#])/i.test(assetPath);
   certModalTitle.textContent=title;
   certFallbackTitle.textContent=title;
-  certFileName.textContent=decodeURI(imgSrc);
-  certFallback.classList.add('is-hidden');
-  if(isPdf){
-    certModalImg.classList.add('is-hidden');
-    certModalImg.removeAttribute('src');
-    if(certModalPdf){
-      certModalPdf.classList.remove('is-hidden');
-      certModalPdf.src=imgSrc;
-      certModalPdf.title=title+' certificate PDF';
-    }
-  }else{
-    if(certModalPdf){
-      certModalPdf.classList.add('is-hidden');
-      certModalPdf.removeAttribute('src');
-    }
-    certModalImg.classList.remove('is-hidden');
-    certModalImg.alt=title+' certificate';
-    certModalImg.src=imgSrc;
+  certFileName.textContent=assetPath?assetPath.replace(/%20/gi,' '):'';
+  certFallback.classList.remove('is-hidden');
+  certFallbackMessage.textContent=assetPath?'Loading certificate preview...':'Certificate preview will be available soon.';
+  certModalImg.classList.add('is-hidden');
+  certModalImg.removeAttribute('src');
+  if(certModalPdf){
+    certModalPdf.classList.add('is-hidden');
+    certModalPdf.removeAttribute('src');
   }
   certModal.classList.add('open');
   certModal.setAttribute('aria-hidden','false');
   document.body.style.overflow='hidden';
+
+  if(!assetPath||(!isPdf&&!isImage)){
+    showCertFallback('Certificate preview will be available soon.');
+    return;
+  }
+
+  try{
+    const response=await fetch(assetPath,{method:'HEAD',cache:'no-store'});
+    const contentType=(response.headers.get('content-type')||'').split(';')[0].toLowerCase();
+    const validType=isPdf
+      ? contentType==='application/pdf'||contentType==='application/octet-stream'
+      : contentType.startsWith('image/')||contentType==='application/octet-stream';
+    if(!response.ok||!validType)throw new Error('Certificate asset is unavailable or has an unsupported format.');
+    if(requestId!==certModalRequest||!certModal.classList.contains('open'))return;
+
+    certFallback.classList.add('is-hidden');
+    if(isPdf){
+      certModalPdf.classList.remove('is-hidden');
+      certModalPdf.src=assetPath;
+      certModalPdf.title=title+' certificate PDF';
+    }else{
+      certModalImg.classList.remove('is-hidden');
+      certModalImg.alt=title+' certificate';
+      certModalImg.src=assetPath;
+    }
+  }catch(error){
+    if(requestId===certModalRequest)showCertFallback('Certificate preview will be available soon.');
+  }
 }
 
 function closeCertModal(){
   if(!certModal)return;
+  certModalRequest++;
   certModal.classList.remove('open');
   certModal.setAttribute('aria-hidden','true');
   if(certModalPdf) certModalPdf.removeAttribute('src');
@@ -600,6 +669,7 @@ function closeCertModal(){
 if(certModalImg){
   certModalImg.addEventListener('error',()=>{
     certModalImg.classList.add('is-hidden');
+    certFallbackMessage.textContent='Certificate preview will be available soon.';
     certFallback.classList.remove('is-hidden');
   });
 }
@@ -607,7 +677,7 @@ if(certModalImg){
 document.querySelectorAll('.cert-card').forEach(card=>{
   card.addEventListener('click',()=>{
     if(certDragMoved)return;
-    openCertModal(card.dataset.certTitle||card.querySelector('h3')?.textContent||'Certificate',card.dataset.certImage||'certificate.png');
+    openCertModal(card.dataset.certTitle||card.querySelector('h3')?.textContent||'Certificate',card.dataset.certImage||'');
   });
 });
 
